@@ -5,8 +5,8 @@ import streamlit as st
 import folium
 from streamlit_folium import st_folium
 
-df_gps = pd.read_csv('Location.csv')
-df_acc = pd.read_csv('Linear_Acceleration.csv')
+df_acc = pd.read_csv('https://raw.githubusercontent.com/marsumariann/Fysiikan-projekti/refs/heads/main/Linear_Acceleration.csv')
+df_gps = pd.read_csv('https://raw.githubusercontent.com/marsumariann/Fysiikan-projekti/refs/heads/main/Location.csv')
 
 #leikataan alusta paikallaannoloaika
 start_time = 7.0
@@ -111,15 +111,15 @@ def step_count(df_acc, acc_col= 'Linear Acceleration y (m/s^2)', time_col='Time 
     signal = df_acc[acc_col]
     t = df_acc[time_col]
     N = len(signal)
-    dt = np.max(t)/N
+    dt = (np.max(t) - np.min(t))/N
     psd = fourier*np.conj(fourier)/N
     freq = np.fft.fftfreq(N,dt)
     L = np.arange(1,int(N/2))
     f_max = freq[L][psd[L] == np.max(psd[L])][0]
-    steps = f_max*np.max(t)
+    steps = f_max*(np.max(t) - np.min(t))
     return steps
 
-st.write('Askelmäärä fourier-menetelmällä on :', step_count(df_acc) , 'askelta')
+st.write('Askelmäärä fourier-menetelmällä on :', step_count(df_acc.round(2)) , 'askelta')
 
 #- Askelmäärä laskettuna suodatetusta kiihtyvyysdatasta
 
